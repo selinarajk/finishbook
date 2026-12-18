@@ -1,4 +1,4 @@
-import json, math
+import json, math, sys
 from datetime import datetime, date, timedelta
 
 
@@ -207,6 +207,8 @@ def calc_latest_prediction(working_book):
 
 def end_program():
     print("Thank you for using FinishBook! Goodbye and happy reading!")
+    active = False
+    sys.exit(0)
 
 
 books, active = begin_program()
@@ -236,9 +238,7 @@ while active:
     elif user_input == "3":
         add_book(books)
     elif user_input.lower() == "quit":
-        # load_goodbye_sequence()?
-        active = False
-        continue
+        end_program()
     else:
         print("Please enter a valid input.")
 
