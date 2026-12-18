@@ -1,5 +1,4 @@
-import json
-import math
+import json, math
 from datetime import datetime, date, timedelta
 
 
@@ -24,17 +23,6 @@ def begin_program():
     return books, active
 
 
-def first_introduction():
-    print("""
-Hello, welcome to FinishBook! 😃
-
-Since it's your first time here, let's get started by adding your first book.
-""")
-    about_this_app = ""  # add later
-    licence = ""  # add later
-    # faq_loader() # add later
-
-
 def load_main_options_screen():
     user_input = input("""
 MAIN MENU: 
@@ -44,24 +32,39 @@ MAIN MENU:
             Enter 3 to add a new book
             Enter 'quit' to quit
 
->""")
+> """)
     return user_input
 
 
+def first_introduction():
+    msg_welcome = """
+Hello, welcome to FinishBook! 😃
+
+Since it's your first time here, let's get started by adding your first book.
+"""
+    about_this_app = ""  # add later
+    licence = ""  # add later
+    # faq_loader() # add later
+    
+    print(msg_welcome)
+
+
 def add_book(books):
-    # Get book details from user and store in an intermediate structure
+    msg_desired_finish_date = """
+❓ Do you have an intended finish date? (e.g. your book club meeting)
+If not, press ENTER
+Please enter in the format: DD-MM-YYYY.
+> """
+    msg_ask_add_new_stats = """
+❓ Do you want to add reading stats (speed, frequency, avg session length) specific to this book, or just use your most recently updated stats from your last book?
+If you want to add new stats, enter 1
+If you want to use your most recently updated stats, enter 2
+> """
+
     title = input("❓ What is the name of your book? > ").strip().strip(".").title()
     author = input("❓ Who is the author of your book? > ").strip().strip(".").title()
-    pages = int(
-        input(
-            "❓ How many pages does your book have? (If your book has introductory pages numbered in roman numerals that you also intend to read, add the number of those pages that you intend to read to the book's total page count.) > "
-        )
-    )
-    str_desired_finish_date = input("""
-    ❓ Do you have an intended finish date? (e.g. your book club meeting)
-    If not, press ENTER
-    Please enter in the format: DD-MM-YYYY.
-    > """)
+    pages = int(input("❓ How many pages does your book have? (If your book has introductory pages numbered in roman numerals that you also intend to read, add the number of those pages that you intend to read to the book's total page count.) > "))
+    str_desired_finish_date = input(msg_desired_finish_date)
 
     book_details = {
         "title": title,
@@ -72,13 +75,7 @@ def add_book(books):
 
     # If user has already stored a book, ask if they want to enter new stats. If not, get data from last stored book
     if books:
-        user_input = input(
-            """
-    ❓ Do you want to add reading stats (speed, frequency, avg session length) specific to this book, or just use your most recently updated stats from your last book?
-    If you want to add new stats, enter 1
-    If you want to use your most recently updated stats, enter 2
-> """
-        )
+        user_input = input(msg_ask_add_new_stats)
 
         if user_input == "1":
             speed, frequency, avg_session_length = get_new_patterns_from_user()
@@ -97,8 +94,10 @@ def add_book(books):
             "avg_session_length": avg_session_length,
         }
 
-    # Amalgamate and store new book
-    new_book = {"book_details": book_details, "reading_patterns": reading_patterns}
+    new_book = {
+        "book_details": book_details,
+        "reading_patterns": reading_patterns
+        }
     prediction = calc_latest_prediction(new_book)
     predictions = [prediction]
     new_book["predictions"] = predictions
@@ -107,16 +106,13 @@ def add_book(books):
     with open("books.json", "w", encoding="utf-8") as f:
         json.dump(books, f)
 
-    input(
-        "Your book was successfully added! Press ENTER to return to the main options menu."
-    )
+    input("Your book was successfully added! Press ENTER to return to the main options menu.")
 
     return None
 
 
 def get_new_patterns_from_user():
-    speed = int(
-        input("""
+    msg_speed = """
     💨 Let's get your personalized reading speed!
 
 Every person has a different reading speed, but every person also has varying reading speeds per type of book. (Genre fiction tends to read faster than literary fiction, a memoir will read faster than a book on philosophy, etc.)
@@ -126,10 +122,8 @@ If you don't know your reading speed, choose from one of our defaults:
 35 pages per hour (faster)
 
 ❓ What is your estimate of your reading speed for this book, in pages per hour? Please only enter digits.
-> """)
-    )
-    frequency = int(
-        input("""
+> """
+    msg_frequency = """
     🏋 Let's get your reading frequency for this book.
 
 Your reading frequency is how often you will pick up this book, measured in days between reading sessions.
@@ -139,10 +133,8 @@ If you're not sure what your reading frequency will be, choose from one of our d
 1 day between sessions if you read daily.
 
 ❓ Enter your frequency estimate, in days between sessions. Please only enter digits.
-> """)
-    )
-    avg_session_length = int(
-        input("""
+> """
+    msg_avg_session_length = """
     ⏱️ Your average session length is how long you usually read for when you pick up a book to read. This is currently measured in minutes.
 
 If you're not sure of your average session length, choose from one of our defaults:
@@ -153,8 +145,11 @@ If you're not sure of your average session length, choose from one of our defaul
 Don't worry about this personal stat too much; as you log reading sessions, the algorithm will replace this with your real session lengths.
 
 ❓ On average, how long do you read for when you pick up a book to read, measured in minutes?
-> """)
-    )
+> """
+
+    speed = int(input(msg_speed))
+    frequency = int(input(msg_frequency))
+    avg_session_length = int(input(msg_avg_session_length))
     return speed, frequency, avg_session_length
 
 
@@ -221,14 +216,7 @@ while active:
     if user_input == "1":
         print("This feature is coming soon. Please choose a different option for now.")
     elif user_input == "2":
-        title = (
-            input(
-                "Which previously entered book would you like to get the prediction for? > "
-            )
-            .strip()
-            .strip(".")
-            .title()
-        )
+        title = (input("Which previously entered book would you like to get the prediction for? > ").strip().strip(".").title())
         working_book = next(
             (book for book in books if book["book_details"]["title"] == title), None
         )
@@ -245,7 +233,6 @@ while active:
             )
             input("Press ENTER to return to the main options menu.")
             load_main_options_screen()
-
     elif user_input == "3":
         add_book(books)
     elif user_input.lower() == "quit":
