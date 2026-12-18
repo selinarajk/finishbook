@@ -2,7 +2,7 @@ import json, math, sys
 from datetime import datetime, date, timedelta
 
 
-def begin_program():
+def begin_program() -> tuple[list, bool]:
     """loads the data from json file and chooses the appropriate introduction sequence"""
 
     try:
@@ -23,7 +23,7 @@ def begin_program():
     return books, active
 
 
-def load_main_options_screen():
+def load_main_options_screen() -> int:
     user_input = input("""
 MAIN MENU: 
             What would you like to do?
@@ -36,7 +36,7 @@ MAIN MENU:
     return user_input
 
 
-def first_introduction():
+def first_introduction() -> None:
     msg_welcome = """
 Hello, welcome to FinishBook! 😃
 
@@ -49,7 +49,7 @@ Since it's your first time here, let's get started by adding your first book.
     print(msg_welcome)
 
 
-def add_book(books):
+def add_book(books: list) -> None:
     msg_desired_finish_date = """
 ❓ Do you have an intended finish date? (e.g. your book club meeting)
 If not, press ENTER
@@ -108,10 +108,8 @@ If you want to use your most recently updated stats, enter 2
 
     input("Your book was successfully added! Press ENTER to return to the main options menu.")
 
-    return None
 
-
-def get_new_patterns_from_user():
+def get_new_patterns_from_user() -> tuple[int, int, int]:
     msg_speed = """
     💨 Let's get your personalized reading speed!
 
@@ -153,7 +151,7 @@ Don't worry about this personal stat too much; as you log reading sessions, the 
     return speed, frequency, avg_session_length
 
 
-def calc_latest_prediction(working_book):
+def calc_latest_prediction(working_book: dict) -> dict:
     # Load the right data
     pages = working_book["book_details"]["pages"]
     speed = working_book["reading_patterns"]["speed"]
@@ -205,7 +203,7 @@ def calc_latest_prediction(working_book):
     return prediction
 
 
-def end_program():
+def end_program() -> None:
     print("Thank you for using FinishBook! Goodbye and happy reading!")
     active = False
     sys.exit(0)
